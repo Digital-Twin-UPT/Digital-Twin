@@ -97,3 +97,27 @@ Registo cronológico do desenvolvimento do projeto para acompanhamento contínuo
 
 ### Próximo passo
 - Evoluir para o **Marco 5 (Multi-Vendor)**: abstrair o coletor e normalizador por fabricante (Cisco IOS/RESTCONF/SSH e Juniper) mantendo o mesmo modelo comum e fluxo de sincronização.
+
+---
+
+## 2026-12-03 — Infraestrutura Dedicada no Proxmox (IPT) e Troubleshooting de Rede
+
+### Contexto
+Seguindo a recomendação do orientador para separar a máquina de recolha da máquina de emulação do Digital Twin, passámos a usufruir de um servidor dedicado disponível no laboratório do IPT com **Proxmox VE 9.2.2**, **64 GB de RAM** e **1.84 TB de armazenamento LVM-Thin**, de forma a alojar o servidor remoto do GNS3 e suportar simulações multi-vendor pesadas sem sobrecarregar o portátil de desenvolvimento.
+
+### O que foi feito
+- **Criação da VM `103 (gn3-twin-server)`:** Provisionada máquina virtual Ubuntu 26.04 LTS (`resolute`) com **32 GiB RAM**, **8 vCPUs (`Type: host`)**, **120 GiB de disco** e **OpenSSH Server**.
+- **Validação de virtualização aninhada:** Confirmado `/dev/kvm` ativo dentro da VM (`crw-rw----+ root kvm`), garantindo aceleração KVM para as imagens QEMU (EXOS-VM, Cisco, Juniper) dentro do GNS3.
+- **Conectividade local:** Acesso SSH validado em `digitaltwin@192.168.2.203` sobre a bridge `vmbr0` (mesma sub-rede do host Proxmox `192.168.2.253/24`).
+
+### Troubleshooting de Conectividade Externa (Acesso à Internet na VM)
+- **Sintoma:** Tanto a VM `103` (`192.168.2.203`) como o próprio host Proxmox (`192.168.2.253`) falhavam ao aceder à internet (`ping 8.8.8.8` e `ping 192.168.2.1` com `Destination Host Unreachable`).
+- **Diagnóstico sistemático:**
+  1. `ip neigh` no Proxmox revelou `192.168.2.1 FAILED` (nenhum router/gateway ativo a responder nesse endereço na `vmbr0`), estando apenas visíveis o portátil (`192.168.2.10`) e a VM (`192.168.2.203`).
+  2. `ip -br link`, `/etc/network/interfaces` e `lspci` confirmaram o hardware de rede do servidor: 1 porta RJ45 (`Intel I219-V`, mapeada para `nic0`/`vmbr0`, `UP`) e 2 portas 10GbE SFP+ (`Intel 82599ES`, `vmbr1` em `DOWN`/`NO-CARRIER`).
+  3. **Isolamento físico da falha:** Ligar o portátil diretamente ao cabo de uplink da rede da escola (cabo branco) atribui IP `/23` via DHCP com acesso à internet (`ping google.com` com sucesso). Ao interligar através do switch HP da bancada, o DHCP deixa de chegar (causado por segregação de VLAN no switch ou proteções *Port Security*/*BPDU Guard* na tomada da rede académica).
+  4. **Causa ao ligar o cabo branco direto à `nic0`:** O link físico subiu (`LOWER_UP`), mas a `vmbr0` mantinha IP estático `192.168.2.253/24` sem cliente DHCP.
+- **Solução definida:** Ligar o cabo de uplink diretamente à `nic0` (`vmbr0`) e configurar `dhcp4: true` em conjunto com `192.168.2.203/24` no Netplan da VM `103`, permitindo obter um IP `/23` com saída externa sem alterar a gestão estática do Proxmox.
+
+### Próximo passo
+- Aplicar `dhcp4: true` na VM `103`, instalar `gns3-server` v2.2 (`remote-install.sh --with-iou`) + Tailscale para acesso remoto e apontar `GNS3_BASE_URL` no `.env` para o servidor Proxmox.
