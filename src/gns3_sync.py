@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import requests
 from pydantic import BaseModel, Field
 
@@ -12,13 +14,16 @@ class SyncReport(BaseModel):
     """Resumo das alterações aplicadas no projeto GNS3."""
 
     created_nodes: list[str] = Field(default_factory=list)
+    deleted_nodes: list[str] = Field(default_factory=list)
     created_links: list[str] = Field(default_factory=list)
     deleted_links: list[str] = Field(default_factory=list)
 
     @property
     def has_changes(self) -> bool:
         """Indica se foi feita alguma alteração no GNS3."""
-        return bool(self.created_nodes or self.created_links or self.deleted_links)
+        return bool(
+            self.created_nodes or self.deleted_nodes or self.created_links or self.deleted_links
+        )
 
 
 class Gns3Client:
@@ -76,6 +81,21 @@ class Gns3Client:
     def delete_link(self, project_id: str, link_id: str) -> None:
         resp = requests.delete(
             f"{self.base_url}/projects/{project_id}/links/{link_id}",
+            timeout=10,
+        )
+        resp.raise_for_status()
+
+    def delete_node(self, project_id: str, node_id: str) -> None:
+        resp = requests.delete(
+            f"{self.base_url}/projects/{project_id}/nodes/{node_id}",
+            timeout=10,
+        )
+        resp.raise_for_status()
+
+    def update_node_position(self, project_id: str, node_id: str, x: int, y: int) -> None:
+        resp = requests.put(
+            f"{self.base_url}/projects/{project_id}/nodes/{node_id}",
+            json={"x": x, "y": y},
             timeout=10,
         )
         resp.raise_for_status()
@@ -141,12 +161,23 @@ def sync_topology_to_gns3(
         required_names.add(link.target_device)
 
     report = SyncReport()
-    for name in sorted(required_names):
+    sorted_names = sorted(required_names)
+    total_nodes = max(len(sorted_names), 1)
+    radius = 220
+
+    for idx, name in enumerate(sorted_names):
+        angle = (2 * math.pi * idx / total_nodes) - (math.pi / 2)
+        x_pos = int(radius * math.cos(angle))
+        y_pos = int(radius * math.sin(angle))
+
         if name not in nodes_by_name:
-            x_pos = len(nodes_by_name) * 220 - 200
-            new_node = client.create_node(project_id, template_id, name=name, x=x_pos, y=0)
+            new_node = client.create_node(project_id, template_id, name=name, x=x_pos, y=y_pos)
             nodes_by_name[name] = new_node
             report.created_nodes.append(name)
+        else:
+            existing = nodes_by_name[name]
+            if existing.get("x") != x_pos or existing.get("y") != y_pos:
+                client.update_node_position(project_id, existing["node_id"], x_pos, y_pos)
 
     existing_links = client.list_links(project_id)
     existing_by_key = {_gns3_link_key(lnk): lnk for lnk in existing_links}
@@ -162,7 +193,13 @@ def sync_topology_to_gns3(
             client.delete_link(project_id, gns3_link["link_id"])
             report.deleted_links.append(gns3_link["link_id"])
 
-    # 2. Criar links novos
+    # 2. Remover nós órfãos que já não fazem parte da topologia
+    for name, node in list(nodes_by_name.items()):
+        if name not in required_names:
+            client.delete_node(project_id, node["node_id"])
+            report.deleted_nodes.append(name)
+
+    # 3. Criar links novos
     for key, (link, endpoints) in desired_by_key.items():
         if key not in existing_by_key:
             client.create_link(project_id, endpoints)

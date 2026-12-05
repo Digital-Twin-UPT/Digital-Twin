@@ -27,6 +27,11 @@ def main() -> None:
     parser.add_argument("--seed-name", default="EXOS-A", help="Nome do switch inicial")
     parser.add_argument("--interval", type=int, default=10, help="Intervalo de polling (segundos)")
     parser.add_argument("--once", action="store_true", help="Sincroniza apenas uma vez e sai")
+    parser.add_argument(
+        "--with-ports",
+        action="store_true",
+        help="Recolhe também `show ports no-refresh` (mais lento em switches físicos)",
+    )
     args = parser.parse_args()
 
     load_dotenv()
@@ -44,7 +49,12 @@ def main() -> None:
     try:
         while True:
             ts = time.strftime("%H:%M:%S")
-            topology, warnings = crawl_exos_topology(seed_ip, fetcher, seed_name=args.seed_name)
+            topology, warnings = crawl_exos_topology(
+                seed_ip,
+                fetcher,
+                seed_name=args.seed_name,
+                include_ports=args.with_ports,
+            )
 
             if not topology.devices:
                 print(f"[{ts}] Sem contacto com o switch semente; réplica GNS3 mantida.")
@@ -61,6 +71,8 @@ def main() -> None:
                 print(f"[{ts}] GNS3 atualizado:")
                 for node in report.created_nodes:
                     print(f"  [+] Nó criado: {node}")
+                for node in report.deleted_nodes:
+                    print(f"  [-] Nó removido: {node}")
                 for link in report.created_links:
                     print(f"  [+] Cabo ligado: {link}")
                 for link_id in report.deleted_links:

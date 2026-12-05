@@ -121,3 +121,26 @@ Seguindo a recomendação do orientador para separar a máquina de recolha da m�
 
 ### Próximo passo
 - Aplicar `dhcp4: true` na VM `103`, instalar `gns3-server` v2.2 (`remote-install.sh --with-iou`) + Tailscale para acesso remoto e apontar `GNS3_BASE_URL` no `.env` para o servidor Proxmox.
+
+---
+
+## 2026-12-04 / 2026-12-05 — Fase 1 Concluída: Switches Físicos X460-24t + Proxmox via Tailscale (Demonstrado ao Orientador)
+
+### O que foi feito
+- **Servidor GNS3 Remoto operacional no Proxmox:** Concluída a instalação do `gns3-server` v2.2.61 na VM `103 (twinkerbell)` com acesso remoto cifrado via **Tailscale** (`100.92.252.103:3080`).
+  - Corrigidas permissões de `/etc/gns3` para o utilizador `digitaltwin` (permitindo escrita em `gns3_controller.conf`).
+  - Efetuado upload da imagem `EXOS-VM_33.1.1.31.qcow2` (228 MB) e registado o template `EXOS-VM-33.1` (1024 MB RAM, 1 vCPU, KVM, 13 portas) via API REST v2.
+  - Resolvido bug clássico do driver `e1000e` na placa `Intel I219-V` do Proxmox (`NETDEV WATCHDOG: transmit queue 0 timed out`) desativando hardware offloading (`ethtool -K nic0 tso off gso off gro off tx off rx off`).
+- **Integração com Switches Físicos ExtremeXOS (X460-24t, v16.1.3.6):**
+  - Configurados 2 switches Layer 3 físicos na bancada em gestão *In-Band* na VLAN `Default` (`10.0.0.1/24` e `10.0.0.2/24`, após `disable dhcp vlan Default` e `unconfigure vlan Mgmt ipaddress`) com `enable web http`, `configure lldp ports all advertise system-name` e `management-address`.
+- **Otimização de Latência e Layout no Código (`src/crawler.py`, `src/gns3_sync.py`, `scripts/twin_sync.py`):**
+  - **Benchmarks reais medidos no X460-24t físico:** `show lldp neighbors` devolveu **969 bytes em 3.30 s**, enquanto `show ports no-refresh` devolveu **143 997 bytes em 9.36 s** (causando falsos *read timeouts* a 10 s).
+  - Ajustado `timeout=(5, 25)` no JSON-RPC e introduzido modo rápido (`include_ports=False` por defeito no `twin_sync.py`, com flag `--with-ports` opcional).
+  - Adicionado layout circular/poligonal (`radius=220`, `update_node_position`) e limpeza automática de nós órfãos (`delete_node`) em `src/gns3_sync.py`.
+
+### Como foi testado (Marco Validado)
+- **Demonstração ao vivo ao orientador:** Fluxo completo funcional — 2 switches físicos **ExtremeXOS X460-24t** na bancada $\rightarrow$ `scripts/twin_sync.py` no portátil Fedora $\rightarrow$ Túnel **Tailscale** $\rightarrow$ Projeto `digital_twin_proxmox` no servidor **Proxmox (64 GB RAM)**, detetando remoção e religamento físico de cabos em tempo real na Web UI do GNS3.
+- `ruff check .`, `ruff format --check .` e `pytest -q` (22 passed) validados localmente.
+
+### Próximo passo (Início da Fase 2)
+- **Fase 2 — Replicação de Estado Lógico e Provisionamento Automático:** Estender o modelo em `src/models.py` (`Vlan`, `Route`, endpoints `HOST` via FDB/ARP), recolher VLANs/FDB/rotas dos switches e arrancar/configurar automaticamente os nós dentro da réplica no GNS3.

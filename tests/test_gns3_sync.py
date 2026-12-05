@@ -26,6 +26,8 @@ class FakeGns3Client:
         node = {
             "node_id": f"node-{self._counter}",
             "name": name,
+            "x": x,
+            "y": y,
             "ports": [
                 {"name": "Mgmt", "adapter_number": 0, "port_number": 0},
                 {"name": "1", "adapter_number": 1, "port_number": 0},
@@ -46,6 +48,15 @@ class FakeGns3Client:
 
     def delete_link(self, project_id: str, link_id: str) -> None:
         self.links = [lnk for lnk in self.links if lnk["link_id"] != link_id]
+
+    def delete_node(self, project_id: str, node_id: str) -> None:
+        self.nodes = [n for n in self.nodes if n["node_id"] != node_id]
+
+    def update_node_position(self, project_id: str, node_id: str, x: int, y: int) -> None:
+        for n in self.nodes:
+            if n["node_id"] == node_id:
+                n["x"] = x
+                n["y"] = y
 
 
 def test_sync_creates_nodes_and_links_then_removes_deleted_link() -> None:

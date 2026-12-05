@@ -12,7 +12,7 @@ from src.exos_normalizer import (
     normalize_exos_device,
     normalize_exos_lldp,
 )
-from src.models import Device, Link, Topology
+from src.models import Device, DeviceType, Link, Topology
 
 # Tipo da função que executa um comando CLI num switch (permite injetar mocks em testes)
 CliFetcher = Callable[[str, str], dict]
@@ -24,7 +24,7 @@ def make_jsonrpc_fetcher(port: int, user: str, password: str) -> CliFetcher:
     def _fetch(host: str, cmd: str) -> dict:
         url = f"http://{host}:{port}/jsonrpc"
         payload = {"jsonrpc": "2.0", "id": 1, "method": "cli", "params": [cmd]}
-        resp = requests.post(url, auth=(user, password), json=payload, timeout=10)
+        resp = requests.post(url, auth=(user, password), json=payload, timeout=(5, 25))
         resp.raise_for_status()
         return resp.json()
 
@@ -35,6 +35,7 @@ def crawl_exos_topology(
     seed_ip: str,
     fetcher: CliFetcher,
     seed_name: str = "EXOS-Seed",
+    include_ports: bool = True,
 ) -> tuple[Topology, list[str]]:
     """Mapeia automaticamente a rede em largura (BFS) a partir de `seed_ip`.
 
@@ -56,13 +57,23 @@ def crawl_exos_topology(
         visited_ips.add(ip)
 
         try:
-            ports_raw = fetcher(ip, "show ports no-refresh")
             lldp_raw = fetcher(ip, "show lldp neighbors")
+            ports_raw = fetcher(ip, "show ports no-refresh") if include_ports else None
         except requests.RequestException as exc:
             warnings.append(f"Não foi possível contactar {dev_name} ({ip}): {exc}")
             continue
 
-        devices.append(normalize_exos_device(dev_name, ports_raw, management_ip=ip))
+        if ports_raw is not None:
+            devices.append(normalize_exos_device(dev_name, ports_raw, management_ip=ip))
+        else:
+            devices.append(
+                Device(
+                    name=dev_name,
+                    device_type=DeviceType.SWITCH,
+                    model="EXOS",
+                    management_ip=ip,
+                )
+            )
 
         for link in normalize_exos_lldp(dev_name, lldp_raw):
             key = frozenset(
