@@ -1,0 +1,9 @@
+# <tipo>(<ID>): <resumo em minúsculas, presente, ≤ 72 caracteres>
+#
+# <corpo: o quê e porquê (linhas ≤ 72)>
+#
+# Refs: #<nº do issue>
+#
+# Tipos: feat · fix · refactor · test · docs · perf · ci · chore
+# Exemplo: feat(F2-04): adiciona inferência de hosts a partir de FDB e ARP
+# Ver docs/git-workflow.md
