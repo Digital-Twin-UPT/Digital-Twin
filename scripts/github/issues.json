@@ -1,0 +1,2099 @@
+{
+ "milestones": [
+  {
+   "key": "M1",
+   "title": "M1 · Fase 1: Fecho",
+   "due": "2026-12-20"
+  },
+  {
+   "key": "M2",
+   "title": "M2 · Fase 2: Estado lógico e provisionamento",
+   "due": "2027-01-10"
+  },
+  {
+   "key": "M-INT",
+   "title": "M-INT · Entrega intermédia",
+   "due": "2027-01-30"
+  },
+  {
+   "key": "M3",
+   "title": "M3 · Fase 3: Multi-vendor",
+   "due": "2027-02-21"
+  },
+  {
+   "key": "M4",
+   "title": "M4 · Fase 4: Persistência temporal e dashboard",
+   "due": "2027-03-07"
+  },
+  {
+   "key": "M5",
+   "title": "M5 · Fase 5A: Auditoria, What-If e tráfego",
+   "due": "2027-03-21"
+  },
+  {
+   "key": "M6",
+   "title": "M6 · Fase 6: Validação, benchmarks e relatório completo v1",
+   "due": "2027-04-11"
+  },
+  {
+   "key": "M7",
+   "title": "M7 · Fase 5B: IA com MCP (extra)",
+   "due": "2027-04-25"
+  },
+  {
+   "key": "M8",
+   "title": "M8 · Fecho e defesa",
+   "due": "2027-05-30"
+  }
+ ],
+ "tickets": [
+  {
+   "id": "E1",
+   "title": "Fase 1 — Base arquitetural, topologia L2 e GNS3 remoto",
+   "kind": "epic",
+   "milestone": "M1",
+   "epic": null,
+   "description": "Fechar formalmente a Fase 1. O fluxo EXOS (X460 físico) → crawler BFS/LLDP → GNS3 remoto (Proxmox + Tailscale) já foi demonstrado. Faltam autenticação, verificação da ligação remota, documentação e limpeza do repositório.",
+   "ca": [
+    "réplica sincroniza contra GNS3 remoto com autenticação",
+    "`main` protegida",
+    "skills e planeamento versionados no repo",
+    "`[devlog]` (marco \"Fase 1 fechada\")"
+   ],
+   "hours": 16.5,
+   "priority": null,
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:1",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F1-01",
+   "title": "Suporte a autenticação no `Gns3Client`",
+   "kind": "task",
+   "milestone": "M1",
+   "epic": "E1",
+   "description": "Adicionar `GNS3_USER`/`GNS3_PASSWORD` (opcionais) e usar `HTTPBasicAuth` em todos os pedidos.",
+   "ca": [
+    "funciona com e sem credenciais",
+    "teste com mock confirma o header `Authorization`",
+    "`.env.example` atualizado",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:1",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F1-02",
+   "title": "Health-check do GNS3 remoto antes da sincronização",
+   "kind": "task",
+   "milestone": "M1",
+   "epic": "E1",
+   "description": "`GET /v2/version` antes do sync, medir RTT e falhar cedo (timeout, 401, servidor em baixo).",
+   "ca": [
+    "`twin_sync.py` aborta sem tocar na réplica se o GNS3 não responder",
+    "RTT no log",
+    "testes com mock",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:1",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F1-03",
+   "title": "ADR 003 — GNS3 remoto em Proxmox com acesso via Tailscale",
+   "kind": "docs",
+   "milestone": "M-INT",
+   "epic": "E1",
+   "description": "Documentar a decisão (GNS3 local vs VPN IPT vs Tailscale vs port-forward) e os problemas resolvidos (DHCP/VLAN, offloading `e1000e`).",
+   "ca": [
+    "`docs/decisions/003-*.md` no formato dos ADR 001/002",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S5",
+   "depends": null,
+   "labels": [
+    "entrega:intermedia",
+    "fase:1",
+    "prio:must",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F1-05",
+   "title": "Remover do repositório ficheiros com copyright e binários desnecessários",
+   "kind": "task",
+   "milestone": "M1",
+   "epic": "E1",
+   "description": "O repo é público e contém o EPUB da O'Reilly (libgen), PDFs de livros/guias, o `.zip` e a imagem do WhatsApp. Remover, substituir por links/referências em `docs/referencias.md` e atualizar `.gitignore`. Avaliar limpar o histórico (`git filter-repo`).",
+   "ca": [
+    "nenhum ficheiro com copyright de terceiros na branch `main`",
+    "referências preservadas",
+    "`[devlog]`"
+   ],
+   "hours": 1.5,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": null,
+   "labels": [
+    "fase:1",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F1-07",
+   "title": "Proteção da `main`, templates de commit/PR e skills `commit` e `pull-request`",
+   "kind": "task",
+   "milestone": "M1",
+   "epic": "E1",
+   "description": "Ruleset na `main` (sem push direto, merge só via PR com 1 aprovação e CI verde), `.gitmessage`, `.github/pull_request_template.md`, `CLAUDE.md` e as skills `commit` e `pull-request` com ativação natural. Detalhe em `git_workflow.md`. Precisa do dono do repo (Sparda120) ou de um admin.",
+   "ca": [
+    "`git push origin main` rejeitado",
+    "PR sem aprovação ou com CI vermelho não faz merge",
+    "aprovação invalidada por commit novo",
+    "skills ativam-se com \"faz commit\" / \"abre o PR\"",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:1",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F1-06",
+   "title": "Skills do repositório, DoD e planeamento versionado",
+   "kind": "task",
+   "milestone": "M1",
+   "epic": "E1",
+   "description": "Criar `.claude/skills/` com `definir-criterios`, `registar-devlog`, `revisao-semanal` e `escrever-relatorio` (desenho em `skills_design.md`). Criar `docs/planeamento/` com `planeamento.md` (este documento), `sprints.md` e `definition-of-done.md`, e o template de issue em `.github/ISSUE_TEMPLATE/`. Fazer cedo: os tickets do próprio S1 já devem passar por `/definir-criterios`.",
+   "ca": [
+    "quatro `SKILL.md` versionados e testados uma vez cada",
+    "`definition-of-done.md` versionado",
+    "`mapa-capitulos.md` e `template-semana.md` criados",
+    "`gh` autenticado com scope `project`",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:1",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "E2",
+   "title": "Fase 2 — Replicação de estado lógico e provisionamento (alta fidelidade)",
+   "kind": "epic",
+   "milestone": "M2",
+   "epic": null,
+   "description": "Recolher VLANs, FDB, ARP, IPs e rotas; arrancar os nós no GNS3 e injetar a configuração equivalente.\n\n**Risco principal:** X460 físicos em **EXOS 16.1**, réplica em **EXOS-VM 33.1**. Comandos e sintaxe podem divergir (spike F2-S2).",
+   "ca": [
+    "depois de um `twin_sync`, um re-crawl da **réplica** produz diff lógico vazio (ou com diferenças documentadas) face à rede física",
+    "`[devlog]`",
+    "`[relatorio]` (marco \"Fase 2 concluída\")"
+   ],
+   "hours": 108.0,
+   "priority": null,
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "entrega:intermedia",
+    "fase:2",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F2-S1",
+   "title": "[SPIKE] Estratégia de provisionamento de configuração nos nós GNS3",
+   "kind": "spike",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Comparar consola Telnet do GNS3 (`pexpect`/Netmiko telnet), SSH via Netmiko e injeção de startup-config. Medir o tempo de boot do EXOS-VM e como detetar \"pronto\".",
+   "ca": [
+    "**ADR 004** com opção escolhida",
+    "PoC (1 VLAN injetada num EXOS-VM)",
+    "tempos medidos",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F2-S2",
+   "title": "[SPIKE] Modelo de dados lógico e fontes de recolha EXOS",
+   "kind": "spike",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Mapear `show vlan`, `show fdb`, `show iparp`, `show ipconfig`, `show iproute`, OSPF em EXOS 16.1 vs 33.1. Propor entidades Pydantic.",
+   "ca": [
+    "**ADR 005** com modelo, tabela comando → campos e diferenças entre versões",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F2-S3",
+   "title": "[SPIKE] Representação de hosts finais (PCs/servidores) na réplica",
+   "kind": "spike",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Hosts inferidos via FDB + ARP. Avaliar VPCS, contentores Docker (Alpine + `iperf3`) ou não representar. Considerar as necessidades da Fase 5A (ping, iperf).",
+   "ca": [
+    "**ADR 006**",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": null,
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F2-R1",
+   "title": "Revisão dos ADRs 004–006 e refinamento do backlog da Fase 2",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "",
+   "ca": [
+    "ADRs com estado \"Aceite\"",
+    "issues F2-01…F2-13 ajustadas",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": "F2-S1, F2-S2, F2-S3",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-01",
+   "title": "Recolher amostras reais dos comandos lógicos",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "",
+   "ca": [
+    "respostas do X460 e do EXOS-VM em `samples/`, sem credenciais nem dados sensíveis",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": "F2-S2",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-02",
+   "title": "Estender modelos Pydantic com estado lógico",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "`Vlan`, `FdbEntry`, `ArpEntry`, `Route`, IP por interface, `DeviceType.HOST`.",
+   "ca": [
+    "testes de validação (IP inválido, VLAN fora de 1–4094…)",
+    "testes existentes verdes",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": "F2-R1",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-03",
+   "title": "Normalizador EXOS de VLANs",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "",
+   "ca": [
+    "testes sobre amostras das duas versões do EXOS",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": "F2-01, F2-02",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-04",
+   "title": "Normalizador FDB + ARP e inferência de hosts finais",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Cruzar MAC → porta com MAC → IP; excluir MACs aprendidos em portas inter-switch.",
+   "ca": [
+    "host ligado a um X460 aparece na porta correta",
+    "MACs de uplink ignorados",
+    "testes",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S2",
+   "depends": "F2-03",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-05",
+   "title": "Normalizador de IPs de interfaces e rotas (estáticas/OSPF)",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "",
+   "ca": [
+    "rotas e IPs de VLAN interfaces no modelo",
+    "testes com amostras",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S4",
+   "depends": null,
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-06",
+   "title": "Integrar recolha lógica no crawler",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Flag `--with-logical`; respeitar timeouts do X460; falha de um comando não aborta o crawl.",
+   "ca": [
+    "crawl completo com estado lógico contra o lab",
+    "tempo total medido",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S3",
+   "depends": "F2-03, F2-04",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-07",
+   "title": "Diff de estado lógico",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "VLAN criada/removida, porta mudou de VLAN, host apareceu/mudou de porta, rota alterada.",
+   "ca": [
+    "testes para cada tipo de evento",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S5",
+   "depends": null,
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-08",
+   "title": "Arranque automático dos nós na réplica",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "`POST /nodes/{id}/start` e espera pelo estado \"pronto\" (critério do ADR 004).",
+   "ca": [
+    "nós ficam `started`",
+    "timeout configurável",
+    "teste com mock",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S3",
+   "depends": "F2-R1",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-09",
+   "title": "Gerador de configuração EXOS a partir do modelo",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Templates Jinja2: sysName, VLANs, portas enable/disable, IPs, rotas estáticas.",
+   "ca": [
+    "snapshot tests do texto gerado",
+    "config aplicada num EXOS-VM sem erros",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S3",
+   "depends": "F2-02",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-10",
+   "title": "Injetor de configuração na réplica",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Método do ADR 004; idempotente; log por nó.",
+   "ca": [
+    "`twin_sync --provision` configura todos os nós",
+    "segunda execução sem erros",
+    "`[devlog]`"
+   ],
+   "hours": 12.0,
+   "priority": "must",
+   "sprint": "S4",
+   "depends": "F2-08, F2-09",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-11",
+   "title": "Criar hosts finais na réplica",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "",
+   "ca": [
+    "hosts criados, ligados à porta certa e com ping ao gateway dentro da réplica",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S5",
+   "depends": "F2-04, F2-S3",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-12",
+   "title": "Teste de fidelidade réplica vs. físico",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "Crawler contra a réplica e comparação com o snapshot físico via `diff`.",
+   "ca": [
+    "comando que gera relatório de fidelidade",
+    "diferenças conhecidas documentadas",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S5",
+   "depends": "F2-06, F2-10",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F2-13",
+   "title": "Validação E2E da Fase 2 no lab do IPT",
+   "kind": "task",
+   "milestone": "M2",
+   "epic": "E2",
+   "description": "",
+   "ca": [
+    "evidência (logs/prints) guardada para o relatório",
+    "`[devlog]` (marco)"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S5",
+   "depends": "F2-12",
+   "labels": [
+    "fase:2",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "E-INT",
+   "title": "Entrega intermédia",
+   "kind": "epic",
+   "milestone": "M-INT",
+   "epic": null,
+   "description": "",
+   "ca": [
+    "relatório e apresentação submetidos",
+    "`[devlog]`"
+   ],
+   "hours": 32.0,
+   "priority": null,
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "entrega:intermedia",
+    "relatorio",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "INT-01",
+   "title": "Confirmar formato da entrega intermédia e registar a reunião de demonstração",
+   "kind": "task",
+   "milestone": "M-INT",
+   "epic": "E-INT",
+   "description": "Inclui a ata da reunião de 04–05/12 (antes em F1-04) em `reunioes.md`.",
+   "ca": [
+    "requisitos (formato, nº páginas, template IPT, critérios) e ata em `reunioes.md`",
+    "tasks INT ajustadas",
+    "`[devlog]`"
+   ],
+   "hours": 2.0,
+   "priority": "must",
+   "sprint": "S1",
+   "depends": null,
+   "labels": [
+    "entrega:intermedia",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "INT-02",
+   "title": "Relatório — cap. 1 (Introdução) e cap. 2 (Estado da arte)",
+   "kind": "docs",
+   "milestone": "M-INT",
+   "epic": "E-INT",
+   "description": "Base: proposta IPT e artigos de referência.",
+   "ca": [
+    "capítulos em rascunho completo",
+    "referências bibliográficas formatadas",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S5",
+   "depends": "INT-01",
+   "labels": [
+    "entrega:intermedia",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "INT-03",
+   "title": "Relatório — cap. 3 (Arquitetura) e secções 4.1–4.2 (Fases 1 e 2) + plano restante",
+   "kind": "docs",
+   "milestone": "M-INT",
+   "epic": "E-INT",
+   "description": "Base: ADRs 001–006 e devlog. Incluir o plano/Gantt das fases seguintes.",
+   "ca": [
+    "rascunho completo",
+    "diagramas de arquitetura incluídos",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S6",
+   "depends": "F2-13",
+   "labels": [
+    "entrega:intermedia",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "INT-04",
+   "title": "Revisão e submissão do relatório intermédio",
+   "kind": "docs",
+   "milestone": "M-INT",
+   "epic": "E-INT",
+   "description": "",
+   "ca": [
+    "relatório revisto pelos dois e submetido até 30/01",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S8",
+   "depends": null,
+   "labels": [
+    "entrega:intermedia",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "INT-05",
+   "title": "Apresentação e demo da entrega intermédia",
+   "kind": "docs",
+   "milestone": "M-INT",
+   "epic": "E-INT",
+   "description": "Slides, guião da demo ao vivo e **vídeo de backup**.",
+   "ca": [
+    "demo ensaiada de ponta a ponta",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S7",
+   "depends": "F2-13",
+   "labels": [
+    "entrega:intermedia",
+    "prio:must",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "INT-06",
+   "title": "Release v0.2.0 e README atualizado",
+   "kind": "task",
+   "milestone": "M-INT",
+   "epic": "E-INT",
+   "description": "README com arquitetura, quick start e estado por fase (antes em F1-04).",
+   "ca": [
+    "tag, release notes",
+    "README com \"Quick start\" e diagrama",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "should",
+   "sprint": "S8",
+   "depends": null,
+   "labels": [
+    "entrega:intermedia",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "E3",
+   "title": "Fase 3 — Arquitetura multi-vendor (ExtremeXOS + Cisco + Juniper)",
+   "kind": "epic",
+   "milestone": "M3",
+   "epic": null,
+   "description": "Padrão Driver/Adapter mantendo o modelo comum. Com a capacidade atual, **Juniper passa a `should`** (ainda depende do orientador).",
+   "ca": [
+    "topologia mista EXOS + Cisco (+ Juniper) descoberta e replicada automaticamente",
+    "`[devlog]`",
+    "`[relatorio]` (marco)"
+   ],
+   "hours": 117.0,
+   "priority": null,
+   "sprint": "S6",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F3-S1",
+   "title": "[SPIKE] Arquitetura de drivers e bibliotecas de acesso",
+   "kind": "spike",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "`BaseDeviceDriver`; deteção de SO via `nbrSysDescr`/CDP; Netmiko vs Scrapli vs NAPALM vs Nornir vs RESTCONF/NETCONF; normalização de nomes de interfaces.",
+   "ca": [
+    "**ADR 007** com diagrama de classes",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S6",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F3-S2",
+   "title": "[SPIKE] Imagens Cisco/Juniper no GNS3 e recursos do servidor",
+   "kind": "spike",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "Imagens e licenciamento (IOSv, IOSvL2, CSR1000v/Cat8000v, vJunos-switch, vSRX), RAM/CPU por nó (VM com 32 GiB), suporte RESTCONF/NETCONF/LLDP/CDP.",
+   "ca": [
+    "**ADR 008** com imagens e templates escolhidos",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S6",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F3-R1",
+   "title": "Revisão dos ADRs 007–008 e refinamento do backlog da Fase 3",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "ADRs \"Aceite\"",
+    "issues F3 ajustadas",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S7",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-01",
+   "title": "Criar `BaseDeviceDriver` e refatorar EXOS para `ExosDriver`",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "sem regressões",
+    "crawler usa a interface abstrata",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S7",
+   "depends": "F3-R1",
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-02",
+   "title": "Deteção automática de vendor e registo de drivers",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "driver certo escolhido a partir de sysDescr/platform",
+    "fallback com aviso",
+    "testes",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S7",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-03",
+   "title": "Mapeamento vendor/modelo → template GNS3",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "configuração em YAML, sem hardcode",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S8",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-04",
+   "title": "Topologia \"física\" de teste multi-vendor",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "projeto GNS3 com EXOS + Cisco (+ Juniper) e gestão acessível ao controlador",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S9",
+   "depends": "F3-S2",
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-05",
+   "title": "Normalização de nomes de interfaces e portas GNS3 por template",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "nome lógico ↔ `adapter_number`/`port_number` por template",
+    "testes por vendor",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S9",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-06",
+   "title": "Driver Cisco IOS/IOS-XE (recolha + normalização)",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "LLDP + CDP, interfaces, VLANs, MAC, ARP, rotas; amostras em `samples/cisco/`.",
+   "ca": [
+    "Cisco no modelo comum com o mesmo detalhe do EXOS",
+    "testes",
+    "`[devlog]`"
+   ],
+   "hours": 18.0,
+   "priority": "must",
+   "sprint": "S9",
+   "depends": "F3-01, F3-04",
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-07",
+   "title": "Gerador/injetor de configuração Cisco para a réplica",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "nós Cisco da réplica configurados automaticamente",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S10",
+   "depends": "F3-06",
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-08",
+   "title": "Recolha concorrente no crawler",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "`concurrent.futures` por nível do BFS",
+    "tempo antes/depois medido",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "should",
+   "sprint": "S10",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-09",
+   "title": "Validação E2E multi-vendor",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "evidência guardada para o relatório",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S10",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-10",
+   "title": "Driver Juniper Junos (PyEZ/NETCONF)",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "Junos no modelo comum",
+    "testes",
+    "`[devlog]`"
+   ],
+   "hours": 15.0,
+   "priority": "should",
+   "sprint": "S10",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-11",
+   "title": "Gerador/injetor de configuração Junos",
+   "kind": "task",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "nós Junos da réplica configurados",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "should",
+   "sprint": "S11",
+   "depends": "F3-10",
+   "labels": [
+    "fase:3",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F3-12",
+   "title": "Relatório — secção 4.3 (Fase 3) e atualização do cap. 3",
+   "kind": "docs",
+   "milestone": "M3",
+   "epic": "E3",
+   "description": "",
+   "ca": [
+    "secção escrita a partir dos ADRs 007–008 e devlog",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S11",
+   "depends": null,
+   "labels": [
+    "fase:3",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "E4",
+   "title": "Fase 4 — Persistência temporal, histórico e painel web",
+   "kind": "epic",
+   "milestone": "M4",
+   "epic": null,
+   "description": "",
+   "ca": [
+    "cada ciclo grava snapshot/diff",
+    "dashboard mostra grafo, histórico e estado da sincronização",
+    "`[devlog]`",
+    "`[relatorio]` (marco)"
+   ],
+   "hours": 61.5,
+   "priority": null,
+   "sprint": "S11",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F4-S1",
+   "title": "[SPIKE] Modelo de persistência temporal",
+   "kind": "spike",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "SQLite + SQLAlchemy/SQLModel; snapshots vs. eventos (diffs) vs. híbrido; retenção.",
+   "ca": [
+    "**ADR 009**",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S11",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F4-S2",
+   "title": "[SPIKE] Stack do dashboard",
+   "kind": "spike",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "FastAPI + (Jinja/HTMX vs React); Cytoscape.js vs vis-network; SSE vs WebSocket vs polling.",
+   "ca": [
+    "**ADR 010**",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S11",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F4-R1",
+   "title": "Revisão dos ADRs 009–010 e refinamento do backlog",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "ADRs \"Aceite\"",
+    "issues F4 ajustadas",
+    "`[devlog]`"
+   ],
+   "hours": 1.5,
+   "priority": "must",
+   "sprint": "S11",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-01",
+   "title": "Camada de persistência (schema, repositório, testes)",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "testes com BD em memória",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S12",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-02",
+   "title": "Gravar snapshot + diffs em cada ciclo do `twin_sync`",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "histórico consultável após N ciclos",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S12",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-03",
+   "title": "API FastAPI",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "`/topology/current`, `/snapshots`, `/snapshots/{id}`, `/diffs`, `/sync/status`.",
+   "ca": [
+    "testes com `TestClient`",
+    "OpenAPI gerado",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S12",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-04",
+   "title": "UI — grafo da rede em tempo real",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "grafo atualiza sem refresh manual",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S12",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-05",
+   "title": "UI — timeline de alterações e estado de sincronização",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "lista cronológica de diffs",
+    "indicador de estado do GNS3 remoto",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "should",
+   "sprint": "S13",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-06",
+   "title": "Containerização (Dockerfile + docker-compose)",
+   "kind": "task",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "`docker compose up` arranca controlador + API",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "could",
+   "sprint": "S13",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:could",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F4-07",
+   "title": "Relatório — secção 4.4 (Fase 4)",
+   "kind": "docs",
+   "milestone": "M4",
+   "epic": "E4",
+   "description": "",
+   "ca": [
+    "secção escrita",
+    "screenshots do dashboard",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S13",
+   "depends": null,
+   "labels": [
+    "fase:4",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "E5",
+   "title": "Fase 5A — Auditoria, simulação \"What-If\" e injeção de tráfego",
+   "kind": "epic",
+   "milestone": "M5",
+   "epic": null,
+   "description": "Parte **core** da Fase 5: cobre os pontos da proposta do IPT (injeção de tráfego com iperf e cenários de atuação na rede). Não depende do MCP.",
+   "ca": [
+    "drift, simulação de falhas com rollback, reachability e iperf3 funcionam na réplica via CLI",
+    "`[devlog]`",
+    "`[relatorio]` (marco)"
+   ],
+   "hours": 67.5,
+   "priority": null,
+   "sprint": "S13",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F5-S1",
+   "title": "[SPIKE] Execução de testes What-If e tráfego na réplica",
+   "kind": "spike",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "Simular falhas via API GNS3 (suspender/apagar link, `shutdown` na consola), executar ping/traceroute/`iperf3` dentro dos nós, tempos de convergência, rollback.",
+   "ca": [
+    "**ADR 011**",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S13",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F5-R1",
+   "title": "Revisão do ADR 011 e refinamento do backlog",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "",
+   "ca": [
+    "ADR \"Aceite\"",
+    "issues F5 ajustadas",
+    "`[devlog]`"
+   ],
+   "hours": 1.5,
+   "priority": "must",
+   "sprint": "S14",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-01",
+   "title": "Detetor de configuration drift",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "Topologia descoberta vs `topologies/*.yaml` (estender `validator.py`).",
+   "ca": [
+    "relatório estruturado de desvios",
+    "testes",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S14",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-02",
+   "title": "Motor de simulação de falhas com rollback",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "`simulate_link_down(a, b)`, `simulate_node_down(n)`; rollback garantido mesmo em erro.",
+   "ca": [
+    "réplica volta ao estado inicial após cada simulação (validado com diff)",
+    "`[devlog]`"
+   ],
+   "hours": 12.0,
+   "priority": "must",
+   "sprint": "S14",
+   "depends": "F5-S1",
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-03",
+   "title": "`check_twin_reachability(src, dst)`",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "",
+   "ca": [
+    "ping/traceroute entre nós da réplica com resultado estruturado",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S14",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-04",
+   "title": "Cenários What-If declarativos (YAML) e relatório de impacto",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "",
+   "ca": [
+    "pelo menos 3 cenários (perda de link principal, queda de switch, VLAN mal configurada)",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "should",
+   "sprint": "S15",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-05",
+   "title": "Injeção de tráfego com iperf3 na réplica",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "Pedido explícito na proposta. Throughput/perda e impacto de uma falha sob carga.",
+   "ca": [
+    "métricas recolhidas e guardadas para o relatório",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S15",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-06",
+   "title": "Cenário de atuação: bloqueio dinâmico de porta perante anomalia",
+   "kind": "task",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "Pedido no plano da proposta do IPT.",
+   "ca": [
+    "anomalia detetada → porta bloqueada na réplica → efeito verificado",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "should",
+   "sprint": "S15",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F5-07",
+   "title": "Relatório — secção 4.5 (Fase 5A)",
+   "kind": "docs",
+   "milestone": "M5",
+   "epic": "E5",
+   "description": "",
+   "ca": [
+    "secção escrita com resultados dos cenários",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S15",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "E6",
+   "title": "Fase 6 — Validação no IPT, benchmarks e relatório completo (sem MCP)",
+   "kind": "epic",
+   "milestone": "M6",
+   "epic": null,
+   "description": "",
+   "ca": [
+    "relatório v1 completo e entregue ao orientador para revisão **antes de começar o MCP**",
+    "`[devlog]`",
+    "`[relatorio]` (marco)"
+   ],
+   "hours": 48.0,
+   "priority": null,
+   "sprint": "S16",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "relatorio",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F6-01",
+   "title": "Metodologia de benchmarks",
+   "kind": "docs",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "métricas, repetições, topologias de tamanho crescente e ferramentas definidas",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S16",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F6-02",
+   "title": "Benchmark: tempo de descoberta BFS vs nº de switches/saltos",
+   "kind": "task",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "dados brutos em `benchmarks/`",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S16",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F6-03",
+   "title": "Benchmark: tempo de reação a falhas",
+   "kind": "task",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "Switch físico vs VM QEMU, TTL LLDP, intervalo de polling.",
+   "ca": [
+    "dados brutos em `benchmarks/`",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S16",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F6-04",
+   "title": "Benchmark: overhead no servidor GNS3 remoto",
+   "kind": "task",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "RAM/CPU por nó e por vendor",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "should",
+   "sprint": "S16",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F6-05",
+   "title": "Validação experimental final no lab do IPT",
+   "kind": "task",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "cenário completo (descoberta → réplica → What-If → tráfego) com evidência",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S17",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F6-06",
+   "title": "Análise de resultados e gráficos",
+   "kind": "task",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "gráficos reprodutíveis por script",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S17",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F6-07",
+   "title": "Relatório — cap. 5 (Testes e resultados) e cap. 7 (Conclusões)",
+   "kind": "docs",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "capítulos escritos",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 12.0,
+   "priority": "must",
+   "sprint": "S17",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F6-08",
+   "title": "Revisão integral e entrega do relatório v1 ao orientador",
+   "kind": "docs",
+   "milestone": "M6",
+   "epic": "E6",
+   "description": "",
+   "ca": [
+    "relatório coerente de ponta a ponta",
+    "enviado ao orientador",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S18",
+   "depends": null,
+   "labels": [
+    "fase:6",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "E7",
+   "title": "Fase 5B — Servidor MCP e IA (extensão)",
+   "kind": "epic",
+   "milestone": "M7",
+   "epic": null,
+   "description": "Extensão: expor as capacidades da Fase 5A a um assistente de IA, **sem nunca tocar na rede física**. Só arranca depois de M6.",
+   "ca": [
+    "demo do roteiro (pergunta em português → `get_live_topology` → `simulate_link_down` → `check_twin_reachability` → resposta com evidência) funciona",
+    "`[devlog]`",
+    "`[relatorio]` (marco)"
+   ],
+   "hours": 49.5,
+   "priority": null,
+   "sprint": "S19",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F7-S1",
+   "title": "[SPIKE] Servidor MCP: SDK, transporte, cliente e segurança",
+   "kind": "spike",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "SDK Python (FastMCP), stdio vs Streamable HTTP, cliente para a demo, guard-rails (só réplica, allowlist, timeouts, audit log), MCP Inspector.",
+   "ca": [
+    "**ADR 012**",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S19",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:spike"
+   ]
+  },
+  {
+   "id": "F7-R1",
+   "title": "Revisão do ADR 012 e refinamento do backlog",
+   "kind": "task",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "",
+   "ca": [
+    "ADR \"Aceite\"",
+    "issues M7 ajustadas",
+    "`[devlog]`"
+   ],
+   "hours": 1.5,
+   "priority": "must",
+   "sprint": "S19",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F7-01",
+   "title": "`src/mcp_server.py` com tools de leitura",
+   "kind": "task",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "`get_live_topology()`, `get_recent_diffs()`.",
+   "ca": [
+    "tools visíveis e funcionais no MCP Inspector",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S19",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F7-02",
+   "title": "Tool MCP `audit_against_policy()`",
+   "kind": "task",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "",
+   "ca": [
+    "devolve desvios estruturados",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S19",
+   "depends": "F5-01",
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F7-03",
+   "title": "Tools MCP de simulação com guard-rails",
+   "kind": "task",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "`simulate_link_down`, `check_twin_reachability`; validação de argumentos, timeouts, audit log.",
+   "ca": [
+    "impossível atingir a rede física (testado)",
+    "rollback garantido",
+    "`[devlog]`"
+   ],
+   "hours": 9.0,
+   "priority": "must",
+   "sprint": "S20",
+   "depends": "F5-02, F5-03",
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F7-04",
+   "title": "Testes do servidor MCP",
+   "kind": "task",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "",
+   "ca": [
+    "unitários + sessão com MCP Inspector + conjunto de prompts de teste",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S20",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F7-05",
+   "title": "Guião da demonstração com assistente de IA",
+   "kind": "docs",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "",
+   "ca": [
+    "guião ensaiado",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S20",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F7-06",
+   "title": "Relatório — cap. 6 (Extensão: IA com MCP)",
+   "kind": "docs",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "",
+   "ca": [
+    "capítulo escrito",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S20",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F7-07",
+   "title": "Tools MCP adicionais (`run_what_if_scenario`, `simulate_node_down`)",
+   "kind": "task",
+   "milestone": "M7",
+   "epic": "E7",
+   "description": "",
+   "ca": [
+    "tools expostas e testadas",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "could",
+   "sprint": "S23",
+   "depends": null,
+   "labels": [
+    "fase:5",
+    "mcp",
+    "prio:could",
+    "type:task"
+   ]
+  },
+  {
+   "id": "E8",
+   "title": "Fecho, relatório final e defesa",
+   "kind": "epic",
+   "milestone": "M8",
+   "epic": null,
+   "description": "",
+   "ca": [
+    "relatório final, apresentação e release entregues",
+    "`[devlog]`",
+    "`[relatorio]` (marco final)"
+   ],
+   "hours": 30.0,
+   "priority": null,
+   "sprint": "S21",
+   "depends": null,
+   "labels": [
+    "relatorio",
+    "type:epic"
+   ]
+  },
+  {
+   "id": "F8-01",
+   "title": "Revisão final do relatório (feedback do orientador + capítulo MCP)",
+   "kind": "docs",
+   "milestone": "M8",
+   "epic": "E8",
+   "description": "",
+   "ca": [
+    "comentários do orientador resolvidos",
+    "versão final submetida",
+    "`[devlog]`",
+    "`[relatorio]`"
+   ],
+   "hours": 12.0,
+   "priority": "must",
+   "sprint": "S21",
+   "depends": null,
+   "labels": [
+    "prio:must",
+    "relatorio",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F8-02",
+   "title": "Apresentação final",
+   "kind": "docs",
+   "milestone": "M8",
+   "epic": "E8",
+   "description": "",
+   "ca": [
+    "slides revistos",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S21",
+   "depends": null,
+   "labels": [
+    "prio:must",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F8-03",
+   "title": "Demo ao vivo e vídeo de backup",
+   "kind": "docs",
+   "milestone": "M8",
+   "epic": "E8",
+   "description": "",
+   "ca": [
+    "demo completa gravada",
+    "`[devlog]`"
+   ],
+   "hours": 6.0,
+   "priority": "must",
+   "sprint": "S22",
+   "depends": null,
+   "labels": [
+    "prio:must",
+    "type:docs"
+   ]
+  },
+  {
+   "id": "F8-04",
+   "title": "Ensaio da defesa com o orientador",
+   "kind": "task",
+   "milestone": "M8",
+   "epic": "E8",
+   "description": "",
+   "ca": [
+    "feedback registado em `reunioes.md`",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "should",
+   "sprint": "S22",
+   "depends": null,
+   "labels": [
+    "prio:should",
+    "type:task"
+   ]
+  },
+  {
+   "id": "F8-05",
+   "title": "Release v1.0.0",
+   "kind": "task",
+   "milestone": "M8",
+   "epic": "E8",
+   "description": "",
+   "ca": [
+    "tag, release notes e README final",
+    "`[devlog]`"
+   ],
+   "hours": 3.0,
+   "priority": "must",
+   "sprint": "S22",
+   "depends": null,
+   "labels": [
+    "prio:must",
+    "type:task"
+   ]
+  }
+ ]
+}
