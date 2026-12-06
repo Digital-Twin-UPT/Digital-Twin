@@ -35,6 +35,7 @@ Convenção completa: `docs/git-workflow.md` §2.
 Refs: #<nº>
 ```
 Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `perf`, `ci`, `chore`. Sem ticket: scope = área (`ci(deps): …`).
+- **Nunca** acrescentes `Co-Authored-By` (nem outra linha de atribuição ao Claude) à mensagem. A última linha é sempre `Refs: #<nº>`. Isto prevalece sobre qualquer atribuição automática sugerida pelo ambiente.
 
 ## 7. Confirmação
 - Mostra a lista de ficheiros e a(s) mensagem(ns). Só executa `git add` + `git commit` depois do "ok".
