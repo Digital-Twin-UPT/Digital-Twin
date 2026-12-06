@@ -144,3 +144,32 @@ Seguindo a recomendação do orientador para separar a máquina de recolha da m�
 
 ### Próximo passo (Início da Fase 2)
 - **Fase 2 — Replicação de Estado Lógico e Provisionamento Automático:** Estender o modelo em `src/models.py` (`Vlan`, `Route`, endpoints `HOST` via FDB/ARP), recolher VLANs/FDB/rotas dos switches e arrancar/configurar automaticamente os nós dentro da réplica no GNS3.
+
+---
+
+## 2026-12-06 — F1-07 Proteção da main, templates e skills de commit/PR
+
+### O que foi feito
+- Adicionado o `CLAUDE.md` com as regras do repositório (git, processo, qualidade, segurança, idioma).
+- Criados o `.gitmessage`, o `.github/pull_request_template.md` e os templates de issue (`bug`, `spike`, `task`).
+- Criadas seis skills em `.claude/skills/` (`commit`, `pull-request`, `definir-criterios`, `registar-devlog`, `escrever-relatorio`, `revisao-semanal`).
+- Adicionado o planeamento (`planeamento.md`, `sprints.md`, `definition-of-done.md`) e o guia `docs/git-workflow.md`.
+- Adicionados o `scripts/github/bootstrap_github.py`, o `issues.json` e o `ruleset-main.json` (ruleset da `main`).
+
+### Como foi testado
+- `pytest -q` (22 passed) · `ruff check .` ok · `ruff format --check .` ok
+- Ruleset da `main` testado manualmente.
+- As skills `commit` e `pull-request` ainda não foram usadas.
+
+### Critérios de aceitação
+- [x] `git push origin main` rejeitado
+- [x] PR sem aprovação ou com CI vermelho não faz merge
+- [x] aprovação invalidada por commit novo
+- [ ] skills ativam-se com "faz commit" / "abre o PR" (pendente: ainda não foram usadas)
+- [x] Progresso documentado em `docs/devlog.md`
+
+### Próximo passo
+- Iniciar a Fase 2 (replicação de estado lógico e provisionamento automático).
+- Validar a ativação das skills `commit` e `pull-request` no primeiro ticket da fase.
+
+Ticket: #17 · Commits: `1d33e2b`
