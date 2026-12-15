@@ -21,6 +21,9 @@ env/
 
 # Ficheiros temporários / Office
 ~$*
+#extras
+planoInicial/
+info/
 
 # Variáveis de ambiente e segredos
 .env
