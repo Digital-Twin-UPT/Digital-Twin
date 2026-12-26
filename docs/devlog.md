@@ -173,3 +173,27 @@ Seguindo a recomendação do orientador para separar a máquina de recolha da m�
 - Validar a ativação das skills `commit` e `pull-request` no primeiro ticket da fase.
 
 Ticket: #17 · Commits: `1d33e2b`
+
+---
+
+## 2026-12-26 — F2-S2 [SPIKE] Modelo de dados lógico e fontes de recolha EXOS
+
+### O que foi feito
+- Elaborado o **ADR 005** (`docs/decisions/005-modelo-logico-exos.md`, estado `Proposto`) comparando três opções de modelação e propondo a extensão retrocompatível de `src/models.py` com `Vlan`, `FdbEntry`, `ArpEntry`, `Route`, `RouteProtocol` e `OspfNeighbor`.
+- Mapeados os comandos ExtremeXOS via JSON-RPC (`show vlan`, `show fdb`, `show iparp`, `show ipconfig`, `show iproute`, `show ospf neighbor`) para as entidades Pydantic propostas, distinguindo o que já está verificado em `samples/` do que será confirmado com fixtures reais no `F2-01`.
+- Documentadas as diferenças já observadas entre **EXOS 16.1** (X460-24t físico) e **EXOS 33.1** (EXOS-VM), incluindo latência (`9,36 s` vs. sub-segundo), `linkState`, formatos de porta `slot:port` e estratégia de *fallback* sobre `CLIoutput`.
+- Listados os tickets de seguimento (`#23`–`#29`) com estimativas e notas técnicas para revisão no `#22` (`F2-R1`).
+
+### Como foi testado
+- `ruff check .` e `ruff format --check .` validados localmente; verificação dos links relativos e conformidade com a DoD de Spike (`docs/planeamento/definition-of-done.md` §1 + §2.2).
+- Suite completa (`pytest`) validada pelo pipeline de CI no Pull Request.
+
+### Critérios de aceitação
+- [x] ADR 005 com modelo, tabela comando → campos e diferenças entre versões (estado `Proposto`)
+- [x] Lista de tickets de seguimento propostos no fim do ADR
+- [x] Progresso documentado em `docs/devlog.md`
+
+### Próximo passo
+- Concluir os restantes spikes da Fase 2 (`F2-S3` e `F2-S1`), aprovar os ADRs 004–006 no `#22` (`F2-R1`) e recolher as fixtures reais dos comandos lógicos no laboratório em janeiro (`#23` `F2-01`).
+
+Ticket: #20
