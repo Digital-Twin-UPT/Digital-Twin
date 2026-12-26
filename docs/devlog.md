@@ -173,3 +173,28 @@ Seguindo a recomendação do orientador para separar a máquina de recolha da m�
 - Validar a ativação das skills `commit` e `pull-request` no primeiro ticket da fase.
 
 Ticket: #17 · Commits: `1d33e2b`
+
+---
+
+## 2026-12-26 — F2-S1 [SPIKE] Estratégia de provisionamento de configuração nos nós GNS3 (Draft)
+
+### O que foi feito
+- Elaborado o **ADR 004** (`docs/decisions/004-estrategia-provisionamento-gns3.md`, estado `Proposto`) comparando consola Telnet do GNS3, SSH (Netmiko/Paramiko) e injeção de `startup-config` em disco `.qcow2`.
+- Proposta a utilização da **consola Telnet exposta pela API REST v2 do GNS3** com máquina de estados determinística para deteção de "pronto" (`login:` → `admin` → `#`) e provisionamento idempotente via CLI (`disable clipaging` + comandos Jinja2).
+- Implementada a prova de conceito isolada em `spikes/F2-S1/poc_provision_exos.py` (fora de `src/`, compatível com Python 3.10–3.14 sobre `socket` TCP com filtragem de bytes Telnet IAC), pronta a arrancar um `EXOS-VM` num projeto GNS3 de teste, medir os tempos de boot e injetar/verificar 1 VLAN de teste (`TwinTest`, tag `100`).
+- Listados os tickets de seguimento (`#30` `F2-08`, `#31` `F2-09`, `#32` `F2-10`) para revisão no `#22` (`F2-R1`).
+
+### Como foi testado
+- `ruff check .`, `ruff format --check .` e `python -m py_compile spikes/F2-S1/poc_provision_exos.py` validados localmente.
+- Execução da PoC contra um `EXOS-VM` real no GNS3 e medição dos tempos de boot **pendentes** do regresso ao laboratório/servidor Proxmox em janeiro (PR aberto como **Draft** com `Refs #19`).
+
+### Critérios de aceitação
+- [x] ADR 004 com opção escolhida (estado `Proposto`)
+- [ ] PoC (1 VLAN injetada num EXOS-VM) — script criado em `spikes/F2-S1/poc_provision_exos.py`, execução pendente em janeiro
+- [ ] tempos medidos — tabela pronta no ADR 004 para preencher após execução da PoC
+- [x] Progresso documentado em `docs/devlog.md`
+
+### Próximo passo
+- Em janeiro (com o servidor Proxmox/GNS3 ligado), criar um projeto GNS3 de teste (`poc_f2_s1`), correr `python spikes/F2-S1/poc_provision_exos.py --project poc_f2_s1`, registar os tempos medidos na tabela do ADR 004 e marcar o PR como *Ready for Review*.
+
+Ticket: #19
