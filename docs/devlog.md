@@ -173,3 +173,26 @@ Seguindo a recomendação do orientador para separar a máquina de recolha da m�
 - Validar a ativação das skills `commit` e `pull-request` no primeiro ticket da fase.
 
 Ticket: #17 · Commits: `1d33e2b`
+
+---
+
+## 2026-12-26 — F2-01 Coletor automatizado de amostras lógicas EXOS (Draft)
+
+### O que foi feito
+- Criado o módulo `src/sample_collector.py` com o catálogo de comandos lógicos definidos no ADR 005 (`show version`, `show vlan`, `show vlan detail`, `show fdb`, `show iparp`, `show ipconfig`, `show iproute`, `show ospf neighbor`, `show ospf interfaces`), isolamento de falhas por comando, sanitização de campos/termos sensíveis (`sanitize_payload`) e geração de `_metadata.json` com latência, tamanho e blocos JSON-RPC detetados.
+- Criado o CLI fino de leitura `scripts/exos_collect_samples.py` (`--target exos16|exos33`, `--host`, `--redact`) reutilizando `make_jsonrpc_fetcher` (`timeout=(5, 25)`).
+- Adicionados 3 testes unitários offline em `tests/test_sample_collector.py` (sem rede, com *mocks* e `tmp_path`).
+
+### Como foi testado
+- `ruff check .`, `ruff format --check .` e `python -m py_compile` validados localmente.
+- Suite `pytest` (incluindo os 3 novos testes de `test_sample_collector.py`) validada pelo CI no Pull Request.
+- Recolha efetiva das amostras reais em `samples/exos16/` (X460 físico) e `samples/exos33/` (EXOS-VM) **pendente** do regresso ao laboratório em janeiro (PR aberto como **Draft** com `Refs #23`).
+
+### Critérios de aceitação
+- [ ] respostas do X460 e do EXOS-VM em `samples/`, sem credenciais nem dados sensíveis *(script pronto; recolha pendente em janeiro)*
+- [x] Progresso documentado em `docs/devlog.md`
+
+### Próximo passo
+- No regresso ao laboratório a 5 de janeiro, correr `python scripts/exos_collect_samples.py --target exos16 --host 10.0.0.1` (X460 físico) e `--target exos33 --host <ip-exos-vm>` (EXOS-VM), rever as amostras geradas e passar o PR a *Ready for Review*.
+
+Ticket: #23
