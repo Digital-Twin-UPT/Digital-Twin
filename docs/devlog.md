@@ -173,3 +173,27 @@ Seguindo a recomendação do orientador para separar a máquina de recolha da m�
 - Validar a ativação das skills `commit` e `pull-request` no primeiro ticket da fase.
 
 Ticket: #17 · Commits: `1d33e2b`
+
+---
+
+## 2026-12-26 — F2-S3 [SPIKE] Representação de hosts finais na réplica
+
+### O que foi feito
+- Elaborado o **ADR 006** (`docs/decisions/006-hosts-finais-replica.md`, estado `Proposto`) comparando quatro opções de representação de hosts finais no GNS3: VPCS, contentores Docker (Alpine + `iperf3`), VMs Linux QEMU/KVM e não representação.
+- Proposta a utilização de **contentores Docker Alpine (`iproute2`, `iputils`, `iperf3`, `curl`)** como padrão na réplica remota (Proxmox com 32 GiB RAM), com **VPCS como *fallback* configurável** para ambientes locais sem Docker.
+- Definidas regras de contenção de escala para inferência FDB + ARP (exclusão de portas com vizinhos LLDP e entradas CPU/Mgmt, limite `max_hosts_per_port=1` na Fase 2 para evitar `409 Conflict` no GNS3) e o mecanismo de injeção de IP + *default gateway*.
+- Listados os tickets de seguimento (`#26` `F2-04`, `#33` `F2-11` e alinhamento com Fase 5A `F5-05`) para revisão no `#22` (`F2-R1`).
+
+### Como foi testado
+- `ruff check .` e `ruff format --check .` validados localmente; verificação dos links relativos e conformidade com a DoD de Spike (`docs/planeamento/definition-of-done.md` §1 + §2.2).
+- Suite completa (`pytest`) validada pelo pipeline de CI no Pull Request.
+
+### Critérios de aceitação
+- [x] ADR 006 com comparação das opções e decisão proposta (estado `Proposto`)
+- [x] Requisitos da Fase 5A (`ping`, `iperf3`) e limites de escala avaliados
+- [x] Progresso documentado em `docs/devlog.md`
+
+### Próximo passo
+- Aprovar o ADR 006 no `#22` (`F2-R1`) e, no regresso ao laboratório/Proxmox em janeiro, registar o template Docker `DigitalTwin-Host-Alpine` no GNS3 para executar o `#33` (`F2-11`).
+
+Ticket: #21
